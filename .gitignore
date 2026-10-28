@@ -1,0 +1,29 @@
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local secrets and environment variables
+.env
+.env.*
+
+# Local datasets - do not upload without team approval
+data/
+
+# Generated outputs, predictions, and trained models
+outputs/
+*.joblib
+*.pkl
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Operating system files
+.DS_Store
+Thumbs.db
