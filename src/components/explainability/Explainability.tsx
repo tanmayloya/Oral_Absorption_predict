@@ -184,17 +184,17 @@ export function LocalExplainability({ le, canonicalSmiles, taskId }: { le: Local
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-3">
-          <SubHeading help="Share of this prediction's attribution assigned to Mordred descriptors versus the Transformer representation, as computed by the prediction service.">
+          <SubHeading help="Share of this prediction's attribution assigned to RDKit descriptors versus the Transformer representation, as computed by the prediction service.">
             Modality contribution
           </SubHeading>
           {le.modalityShares ? (
             <div>
-              <div className="flex h-3 overflow-hidden rounded-full border border-border" role="img" aria-label={`Mordred ${(le.modalityShares.mordred * 100).toFixed(1)} percent, Transformer ${(le.modalityShares.transformer * 100).toFixed(1)} percent`}>
-                <div style={{ width: `${le.modalityShares.mordred * 100}%`, background: "var(--chart-4)" }} />
+              <div className="flex h-3 overflow-hidden rounded-full border border-border" role="img" aria-label={`RDKit ${(le.modalityShares.rdkit * 100).toFixed(1)} percent, Transformer ${(le.modalityShares.transformer * 100).toFixed(1)} percent`}>
+                <div style={{ width: `${le.modalityShares.rdkit * 100}%`, background: "var(--chart-4)" }} />
                 <div style={{ width: `${le.modalityShares.transformer * 100}%`, background: "var(--chart-3)" }} />
               </div>
               <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                <div className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--chart-4)" }} aria-hidden /><dt>Mordred descriptors</dt><dd className="tabular-nums font-medium">{(le.modalityShares.mordred * 100).toFixed(1)}%</dd></div>
+                <div className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--chart-4)" }} aria-hidden /><dt>RDKit descriptors</dt><dd className="tabular-nums font-medium">{(le.modalityShares.rdkit * 100).toFixed(1)}%</dd></div>
                 <div className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--chart-3)" }} aria-hidden /><dt>Transformer</dt><dd className="tabular-nums font-medium">{(le.modalityShares.transformer * 100).toFixed(1)}%</dd></div>
               </dl>
               <p className="mt-1 text-xs text-muted-foreground">Method: {le.modalityShares.method}</p>

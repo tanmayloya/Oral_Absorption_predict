@@ -7,7 +7,15 @@ import { cn } from "@/lib/utils";
 import { getApiBaseUrl, PredictionError, requestPrediction, TASKS, type TaskId } from "@/lib/prediction";
 import { saveHistory, type HistoryRecord } from "@/lib/history";
 import { useWizard } from "./wizard-context";
+function createHistoryId(): string {
+  if (typeof crypto !== "undefined" &&
+      typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
 
+  // Fallback for local network HTTP environments
+  return `history-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 export function StepTasks() {
   const { analysis, tasks, setTasks, setStep, setResult } = useWizard();
   const [running, setRunning] = useState(false);
@@ -46,7 +54,7 @@ export function StepTasks() {
         descriptors: analysis.rawDescriptors,
       });
       const record: HistoryRecord = {
-        id: crypto.randomUUID(),
+        id: createHistoryId(),
         createdAt: new Date().toISOString(),
         originalSmiles: analysis.originalSmiles,
         canonicalSmiles: analysis.canonicalSmiles,
@@ -63,7 +71,15 @@ export function StepTasks() {
       setResult(record);
       setStep(3);
     } catch (e) {
-      setError(e instanceof PredictionError ? e : new PredictionError("Unexpected error while requesting a prediction.", "network"));
+    console.error("Prediction workflow failed:", e);
+    setError(
+     e instanceof PredictionError
+        ? e
+        : new PredictionError(
+           e instanceof Error ? e.message : "Unexpected prediction error.",
+          "network"
+          )
+      );
     } finally {
       inFlight.current = false;
       setRunning(false);

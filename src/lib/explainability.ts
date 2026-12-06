@@ -10,14 +10,14 @@
  *     "base_value"?: number,               // expected model output (finite)
  *     "features"?: [{
  *        "name": string,                   // required
- *        "modality"?: "mordred" | "transformer" | string,
+ *        "modality"?: "rdkit" | "transformer" | string,
  *        "value"?: number | string,        // raw feature value for this molecule
  *        "attribution": number             // required, signed, finite
  *     }],
  *     "modality_shares"?: {                // only if the backend actually computes it
  *        "method": string,                 // required, how the shares were computed
- *        "mordred": number,                // 0..1
- *        "transformer": number             // 0..1, mordred + transformer must equal 1 (±0.01)
+ *        "rdkit": number,                // 0..1
+ *        "transformer": number             // 0..1, rdkit + transformer must equal 1 (±0.01)
  *     },
  *     "atom_attributions"?: {
  *        "canonical_smiles": string,       // must equal the canonical_smiles sent in the request
@@ -49,7 +49,7 @@ export interface LocalFeature {
 }
 export interface ModalityShares {
   method: string;
-  mordred: number;
+  rdkit: number;
   transformer: number;
 }
 export interface AtomAttributions {
@@ -118,11 +118,11 @@ function parseModalityShares(v: unknown): ModalityShares | undefined {
   const o = obj(v);
   if (!o) return undefined;
   const method = str(o["method"]);
-  const mordred = share(o["mordred"]);
-  const transformer = share(o["transformer"]);
-  if (!method || mordred === undefined || transformer === undefined) return undefined;
-  if (Math.abs(mordred + transformer - 1) > 0.01) return undefined;
-  return { method, mordred, transformer };
+  const rdkit = share(o["rdkit"]);
+const transformer = share(o["transformer"]);
+if (!method || rdkit === undefined || transformer === undefined) return undefined;
+if (Math.abs(rdkit + transformer - 1) > 0.01) return undefined;
+return { method, rdkit, transformer };
 }
 
 function parseAtomAttributions(v: unknown): AtomAttributions | undefined {

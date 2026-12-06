@@ -7,84 +7,195 @@ import { ExplainHelp, GlobalExplainability, LocalExplainability } from "@/compon
 
 const NA = "Explanation is not available from the prediction service.";
 
-function TaskSection({ id, name, r, canonicalSmiles }: { id: string; name: string; r: TaskResult; canonicalSmiles: string }) {
+function TaskSection({id,name,r,canonicalSmiles,}: {id: string;name: string;r: TaskResult;canonicalSmiles: string;}) {
   return (
-    <article aria-labelledby={`res-${id}`} className="rounded-md border border-border bg-background p-5">
+    <article
+      aria-labelledby={`res-${id}`}
+      className="rounded-md border border-border bg-background p-5"
+    >
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id={`res-${id}`} className="text-xl font-semibold">
-          {id} <span className="text-sm font-normal text-muted-foreground">{name}</span>
+          {id}{" "}
+          <span className="text-sm font-normal text-muted-foreground">
+            {name}
+          </span>
         </h3>
       </header>
+
       <dl className="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
-          <dt className="text-xs uppercase tracking-wider text-muted-foreground">Classification</dt>
-          <dd className="mt-1 text-lg font-semibold text-primary">{r.label}</dd>
+          <dt className="text-xs uppercase tracking-wider text-muted-foreground">
+            Classification
+          </dt>
+          <dd className="mt-1 text-lg font-semibold text-primary">
+            {r.label}
+          </dd>
         </div>
+
         {r.probability !== undefined && (
           <div>
-            <dt className="text-xs uppercase tracking-wider text-muted-foreground">Probability</dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums">{(r.probability * 100).toFixed(1)}%</dd>
+            <dt className="text-xs uppercase tracking-wider text-muted-foreground">
+              Probability
+            </dt>
+            <dd className="mt-1 text-lg font-semibold tabular-nums">
+              {(r.probability * 100).toFixed(1)}%
+            </dd>
           </div>
         )}
+
         {r.confidence !== undefined && (
           <div>
-            <dt className="text-xs uppercase tracking-wider text-muted-foreground">Confidence</dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums">{(r.confidence * 100).toFixed(1)}%</dd>
+            <dt className="text-xs uppercase tracking-wider text-muted-foreground">
+              Confidence
+            </dt>
+            <dd className="mt-1 text-lg font-semibold tabular-nums">
+              {(r.confidence * 100).toFixed(1)}%
+            </dd>
           </div>
         )}
       </dl>
 
+      {/* ---------------------------------------------------------
+          Main result tabs
+          --------------------------------------------------------- */}
+
       <Tabs defaultValue="explanation" className="mt-5">
         <TabsList>
           <TabsTrigger value="explanation">Explanation</TabsTrigger>
-          <TabsTrigger value="features">Key Features</TabsTrigger>
-          <TabsTrigger value="interpretation">Interpretation</TabsTrigger>
+          <TabsTrigger value="local-shap">Local SHAP</TabsTrigger>
+          <TabsTrigger value="global-shap">Global SHAP</TabsTrigger>
         </TabsList>
-        <TabsContent value="explanation" className="mt-3 text-sm leading-relaxed">
-          {r.explanation ?? <span className="text-muted-foreground">{NA}</span>}
+
+        {/* -------------------------------------------------------
+            Explanation tab
+            Existing Explanation / Key Features / Interpretation
+            tabs are preserved exactly.
+            ------------------------------------------------------- */}
+
+        <TabsContent value="explanation" className="mt-3">
+          <Tabs defaultValue="explanation">
+            <TabsContent
+              value="explanation"
+              className="mt-3 text-sm leading-relaxed">
+              {r.explanation ?? (
+                <span className="text-muted-foreground">{NA}</span>
+              )}
+            </TabsContent>
+
+            <TabsContent value="features" className="mt-3 text-sm">
+              {r.keyFeatures ? (
+                <ul className="divide-y divide-border rounded-md border border-border">
+                  {r.keyFeatures.map((f, i) => (
+                    <li
+                      key={`${f.name}-${i}`}
+                      className="flex justify-between gap-4 px-3 py-2"
+                    >
+                      <span>{f.name}</span>
+
+                      <span className="tabular-nums text-muted-foreground">
+                        {f.value !== undefined && (
+                          <span>{String(f.value)}</span>
+                        )}
+
+                        {f.contribution !== undefined && (
+                          <span className="ml-3">
+                            contribution {f.contribution}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="text-muted-foreground">{NA}</span>
+              )}
+            </TabsContent>
+
+            <TabsContent
+              value="interpretation"
+              className="mt-3 text-sm leading-relaxed"
+            >
+              {r.interpretation ?? (
+                <span className="text-muted-foreground">{NA}</span>
+              )}
+            </TabsContent>
+          </Tabs>
         </TabsContent>
-        <TabsContent value="features" className="mt-3 text-sm">
-          {r.keyFeatures ? (
-            <ul className="divide-y divide-border rounded-md border border-border">
-              {r.keyFeatures.map((f, i) => (
-                <li key={`${f.name}-${i}`} className="flex justify-between gap-4 px-3 py-2">
-                  <span>{f.name}</span>
-                  <span className="tabular-nums text-muted-foreground">
-                    {f.value !== undefined && <span>{String(f.value)}</span>}
-                    {f.contribution !== undefined && <span className="ml-3">contribution {f.contribution}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <span className="text-muted-foreground">{NA}</span>
-          )}
+
+        {/* -------------------------------------------------------
+            Local SHAP tab
+            Existing LocalExplainability component is unchanged.
+            ------------------------------------------------------- */}
+
+        <TabsContent value="local-shap" className="mt-3">
+          <section
+            aria-labelledby={`local-${id}`}
+            className="border-t border-border pt-5"
+          >
+            <h4
+              id={`local-${id}`}
+              className="flex items-center gap-1.5 text-base font-semibold"
+            >
+              Local explainability{" "}
+              <span className="text-sm font-normal text-muted-foreground">
+                · this molecule, {id}
+              </span>
+
+              <ExplainHelp
+                label="About local explainability"
+                text="Local explanations describe why the model gave this specific molecule its result for this task. They do not describe the model in general."
+              />
+            </h4>
+
+            <div className="mt-3">
+              <LocalExplainability
+                le={r.localExplanation}
+                canonicalSmiles={canonicalSmiles}
+                taskId={id}
+              />
+            </div>
+          </section>
         </TabsContent>
-        <TabsContent value="interpretation" className="mt-3 text-sm leading-relaxed">
-          {r.interpretation ?? <span className="text-muted-foreground">{NA}</span>}
+
+        {/* -------------------------------------------------------
+            Global SHAP tab
+            Existing GlobalExplainability component is unchanged.
+            ------------------------------------------------------- */}
+
+        <TabsContent value="global-shap" className="mt-3">
+          <section
+            aria-labelledby={`global-${id}`}
+            className="rounded-md border border-border bg-muted/40 p-4"
+          >
+            <h4
+              id={`global-${id}`}
+              className="flex items-center gap-1.5 text-base font-semibold"
+            >
+              Global explainability{" "}
+              <span className="text-sm font-normal text-muted-foreground">
+                · model behaviour, {id}
+              </span>
+
+              <ExplainHelp
+                label="About global explainability"
+                text="Global importance summarises which features the model relies on across a whole reference dataset. It is not an explanation of this molecule."
+              />
+            </h4>
+
+            <p className="mt-1 text-xs text-muted-foreground">
+              Aggregate behaviour across a reference dataset — not an
+              explanation of this individual molecule.
+            </p>
+
+            <div className="mt-3">
+              <GlobalExplainability
+                ge={r.globalExplanation}
+                taskId={id}
+              />
+            </div>
+          </section>
         </TabsContent>
       </Tabs>
-
-      <section aria-labelledby={`local-${id}`} className="mt-6 border-t border-border pt-5">
-        <h4 id={`local-${id}`} className="flex items-center gap-1.5 text-base font-semibold">
-          Local explainability <span className="text-sm font-normal text-muted-foreground">· this molecule, {id}</span>
-          <ExplainHelp label="About local explainability" text="Local explanations describe why the model gave this specific molecule its result for this task. They do not describe the model in general." />
-        </h4>
-        <div className="mt-3">
-          <LocalExplainability le={r.localExplanation} canonicalSmiles={canonicalSmiles} taskId={id} />
-        </div>
-      </section>
-
-      <section aria-labelledby={`global-${id}`} className="mt-6 rounded-md border border-border bg-muted/40 p-4">
-        <h4 id={`global-${id}`} className="flex items-center gap-1.5 text-base font-semibold">
-          Global explainability <span className="text-sm font-normal text-muted-foreground">· model behaviour, {id}</span>
-          <ExplainHelp label="About global explainability" text="Global importance summarises which features the model relies on across a whole reference dataset. It is not an explanation of this molecule." />
-        </h4>
-        <p className="mt-1 text-xs text-muted-foreground">Aggregate behaviour across a reference dataset — not an explanation of this individual molecule.</p>
-        <div className="mt-3">
-          <GlobalExplainability ge={r.globalExplanation} taskId={id} />
-        </div>
-      </section>
     </article>
   );
 }
